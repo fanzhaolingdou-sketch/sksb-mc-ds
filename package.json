@@ -1,0 +1,14 @@
+{
+  "name": "craftcord-bridge-bot",
+  "version": "1.0.0",
+  "description": "CraftCord Studio - Minecraft Bedrock Discord Bridge Bot",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "discord.js": "^14.16.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0"
+  }
+}
