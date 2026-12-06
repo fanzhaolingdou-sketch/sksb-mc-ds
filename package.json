@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "CraftCord Studio - Minecraft Bedrock Discord Bridge Bot",
   "main": "index.js",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "start": "node index.js"
   },

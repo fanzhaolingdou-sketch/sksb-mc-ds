@@ -1,11 +1,11 @@
 const express = require('express');
-const { Client, GatewayIntentBits, EmbedBuilder } = require('discord.js');
+const { Client, GatewayIntentBits, EmbedBuilder, ActivityType } = require('discord.js');
 require('dotenv').config();
 
-const DISCORD_TOKEN = process.env.DISCORD_TOKEN;
+const DISCORD_TOKEN = (process.env.DISCORD_TOKEN || '').trim();
 const CHANNEL_ID = process.env.DISCORD_CHANNEL_ID || "123456789012345678";
 const ADMIN_ROLE_ID = process.env.ADMIN_ROLE_ID || "";
-const BRIDGE_PORT = Number(process.env.BRIDGE_PORT || 3001);
+const BRIDGE_PORT = Number(process.env.PORT || process.env.BRIDGE_PORT || 3001);
 const SECRET = process.env.CRAFTCORD_SECRET || "craftcord_secret_key_change_me";
 const PREFIX = "!";
 
@@ -24,7 +24,7 @@ const client = new Client({
 
 client.once('ready', () => {
   console.log(`[CraftCord Bot] ログイン完了: ${client.user.tag}`);
-  client.user.setActivity('Minecraft Bedrock', { type: 3 });
+  client.user.setActivity('Minecraft Bedrock', { type: ActivityType.Watching });
 });
 
 // Discord -> マイクラ
@@ -59,7 +59,7 @@ client.on('messageCreate', async (message) => {
         command: mcCmd,
         requestedBy: message.author.tag
       });
-      return message.reply(`⏳ マイクラへコマンド送信予約: `${mcCmd}``);
+      return message.reply(`⏳ マイクラへコマンド送信予約: [${mcCmd}]`);
     }
 
     if (cmdName === "players") {
@@ -156,9 +156,9 @@ app.post('/api/mc-event', verifySecret, async (req, res) => {
       });
     } else if (data.type === 'command_result') {
       if (data.error) {
-        await channel.send(`⚠️ コマンドエラー (`${data.command}`): ${data.error}`);
+        await channel.send(`⚠️ コマンドエラー ([${data.command}]): ${data.error}`);
       } else {
-        await channel.send(`✅ コマンド実行完了 (`${data.command}`) - 成功数: ${data.successCount}`);
+        await channel.send(`✅ コマンド実行完了 ([${data.command}]) - 成功数: ${data.successCount}`);
       }
     }
     res.json({ ok: true });
@@ -166,6 +166,15 @@ app.post('/api/mc-event', verifySecret, async (req, res) => {
     console.error('[Bridge Error]', err);
     res.status(500).json({ error: String(err) });
   }
+});
+
+// Railway等ホスティング環境用ヘルスチェック
+app.get('/', (req, res) => {
+  res.json({
+    status: 'ok',
+    botReady: client.isReady(),
+    onlinePlayers
+  });
 });
 
 // アドオン側のポーリングに応答し、保留中のチャット・コマンドを返す
@@ -182,4 +191,10 @@ app.listen(BRIDGE_PORT, '0.0.0.0', () => {
   console.log(`[CraftCord Bridge] HTTP API待機中: http://0.0.0.0:${BRIDGE_PORT}`);
 });
 
-client.login(DISCORD_TOKEN);
+if (!DISCORD_TOKEN || DISCORD_TOKEN.includes('ここに')) {
+  console.error('[CraftCord Error] DISCORD_TOKEN が設定されていません。Railwayの Variables または .env に設定してください。');
+} else {
+  client.login(DISCORD_TOKEN).catch((err) => {
+    console.error('[CraftCord Login Error]', err);
+  });
+}
