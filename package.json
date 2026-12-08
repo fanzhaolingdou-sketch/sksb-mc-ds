@@ -12,6 +12,6 @@
   "dependencies": {
     "discord.js": "^14.25.0",
     "dotenv": "^16.4.5",
-    "express": "^4.21.0"
+    "ws": "^8.18.0"
   }
 }
