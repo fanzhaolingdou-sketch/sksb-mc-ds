@@ -4,7 +4,7 @@ require('dotenv').config();
 
 const DISCORD_TOKEN = (process.env.DISCORD_TOKEN || '').trim();
 const APPLICATION_ID = (process.env.APPLICATION_ID || process.env.DISCORD_CLIENT_ID || '').trim();
-let CHANNEL_ID = (process.env.DISCORD_CHANNEL_ID || "1578013922127118346").trim();
+let CHANNEL_ID = (process.env.DISCORD_CHANNEL_ID || "123456789012345678").trim();
 const ADMIN_ROLE_ID = process.env.ADMIN_ROLE_ID || "";
 const BRIDGE_PORT = Number(process.env.PORT || process.env.BRIDGE_PORT || 3001);
 const SECRET = process.env.CRAFTCORD_SECRET || "craftcord_secret_key_change_me";
